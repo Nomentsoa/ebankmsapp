@@ -4,6 +4,8 @@ import ca.lazanomentsoa.ebankservice.entities.BankAccount;
 import ca.lazanomentsoa.ebankservice.feign.CustomerRestClient;
 import ca.lazanomentsoa.ebankservice.model.Customer;
 import ca.lazanomentsoa.ebankservice.repository.BankAccountRepository;
+import org.springaicommunity.mcp.annotation.McpTool;
+import org.springaicommunity.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -19,11 +21,13 @@ public class EBankService {
         this.customerRestClient = customerRestClient;
     }
 
+    @McpTool(description = "Get all Bank accounts")
     public List<BankAccount> getAllBankAccounts(){
         return bankAccountRepository.findAll();
     }
 
-    public BankAccount getBanckAccountById(String id){
+    @McpTool(description = "Get a bank account by id")
+    public BankAccount getBanckAccountById(@McpToolParam(description = "The bank account id") String id){
         BankAccount bankAccount=  (BankAccount) bankAccountRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Account not fount"));
 
@@ -32,7 +36,8 @@ public class EBankService {
         return bankAccount;
     }
 
-    public BankAccount saveAccount(BankAccount bankAccount){
+    @McpTool(description = "Save a new bank account")
+    public BankAccount saveAccount(@McpToolParam(description = "The bank account to save (balance, type, customerId)") BankAccount bankAccount){
         try {
             Customer customer = customerRestClient.getCustomerById(bankAccount.getCustomerId());
             bankAccount.setId(UUID.randomUUID().toString());
